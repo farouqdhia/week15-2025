@@ -1,66 +1,53 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { PrismaClient } from '@prisma/client'
+import { addMessage, deleteMessage } from './action'
+import styles from './page.module.css'
 
-export default function Home() {
+const prisma = new PrismaClient()
+
+export const dynamic = 'force-dynamic'
+
+export default async function Home() {
+  // READ:
+  const messages = await prisma.message.findMany({
+    orderBy: { createdAt: 'desc' }
+  })
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <main className={styles.container}>
+      <h1 className={styles.title}>Simple Messenger (SQLite)</h1>
+      {/* FORM INPUT (CREATE) */}
+      <form action={addMessage} className={styles.form}>
+        <input 
+          type="text" 
+          name="content" 
+          placeholder="Tulis pesan..." 
+          required 
+          className={styles.input}
         />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+        <button type="submit" className={styles.button}>Kirim</button>
+      </form>
+
+      {/* LIST PESAN (READ & DELETE) */}
+      <div className={styles.messageList}>
+        {messages.map((msg) => (
+          <div key={msg.id} className={styles.card}>
+            <div className={styles.cardHeader}>
+              <span className={styles.sender}>{msg.sender}</span>
+              <span className={styles.date}>{msg.createdAt.toLocaleTimeString()}</span>
+            </div>
+            <p className={styles.content}>{msg.content}</p>
+            
+            {/* Tombol Delete */}
+            <form action={deleteMessage.bind(null, msg.id)}>
+              <button type="submit" className={styles.deleteBtn}>Hapus</button>
+            </form>
+          </div>
+        ))}
+        
+        {messages.length === 0 && (
+          <p className={styles.empty}>Belum ada pesan.</p>
+        )}
+      </div>
+    </main>
+  )
 }

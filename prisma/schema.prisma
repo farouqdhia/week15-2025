@@ -1,0 +1,19 @@
+// prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  // HAPUS baris: url = env("DATABASE_URL")
+  // GANTI dengan baris di bawah ini:
+  url      = "file:./dev.db"
+}
+
+model Message {
+  id        Int      @id @default(autoincrement())
+  content   String
+  sender    String   @default("User")
+  createdAt DateTime @default(now())
+}
